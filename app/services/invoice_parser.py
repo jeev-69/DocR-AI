@@ -27,17 +27,20 @@ def parse_invoice(text: str):
     # ----------------------------
     # Line Items
     items = []
+    # Accept whole dollars or two decimal places, with optional thousands
+    # grouping. Match the entire row so a malformed total is never truncated.
+    amount = r"(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{2})?"
     for line in text.split("\n"):
-        m = re.search(
-            r"(.+?)\s+(\d+)\s+\$(\d+)\s+\$(\d+)",
+        m = re.fullmatch(
+            rf"(.+?)\s+(\d+)\s+\$({amount})\s+\$({amount})",
             line.strip()
         )
         if m:
             items.append({
                 "description": m.group(1).strip(),
                 "quantity": int(m.group(2)),
-                "unit_price": float(m.group(3)),
-                "total": float(m.group(4))
+                "unit_price": float(m.group(3).replace(",", "")),
+                "total": float(m.group(4).replace(",", ""))
             })
 
     if items:
