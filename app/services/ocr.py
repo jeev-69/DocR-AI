@@ -18,8 +18,7 @@ def run_ocr_pipeline(job_id: str, file_path: str):
 
     try:
         if not os.path.exists(file_path):
-            print("[OCR] File does not exist")
-            return
+            raise FileNotFoundError("Uploaded file is no longer available for OCR")
 
         image = Image.open(file_path)
 
